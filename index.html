@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="studio">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Yazboz — Takım Puan Takibi</title>
+  <meta name="description" content="Masa ve kart oyunları için çevrimdışı çalışan, hızlı, mobil uyumlu ve modern takım puan hesaplayıcı.">
+
+  <!-- PWA & Mobile Home Screen Metadata -->
+  <meta name="theme-color" content="#06080f" id="metaThemeColor">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Yazboz">
+  <meta name="application-name" content="Yazboz">
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+
+  <!-- Prevent theme flash on boot -->
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('yazboz_state_v1');
+        if (!raw) return;
+        var parsed = JSON.parse(raw);
+        var theme = parsed && parsed.prefs && parsed.prefs.theme;
+        if (theme === 'amoled' || theme === 'paper' || theme === 'studio') {
+          document.documentElement.setAttribute('data-theme', theme);
+          var colors = { studio: '#06080f', amoled: '#000000', paper: '#eef2f9' };
+          var m = document.getElementById('metaThemeColor');
+          if (m) m.setAttribute('content', colors[theme]);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="./css/fonts.css">
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <!-- Living Atmospheric Aurora & Micro-Grain Layer -->
+  <div class="ambient-canvas" aria-hidden="true">
+    <div class="aurora-orb orb-a"></div>
+    <div class="aurora-orb orb-b"></div>
+    <div class="aurora-orb orb-c"></div>
+  </div>
+  <div class="grain-overlay" aria-hidden="true"></div>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Frosted Glass Header -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none">
+            <defs>
+              <linearGradient id="bmBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#1E293B"/>
+                <stop offset="100%" stop-color="#090D16"/>
+              </linearGradient>
+              <linearGradient id="bmL" x1="12" y1="14" x2="30" y2="50" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#7DD3FC"/>
+                <stop offset="100%" stop-color="#4F46E5"/>
+              </linearGradient>
+              <linearGradient id="bmR" x1="34" y1="14" x2="52" y2="50" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FB923C"/>
+                <stop offset="100%" stop-color="#E11D48"/>
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="16" fill="url(#bmBg)"/>
+            <path d="M26 14C28.2 14 30 15.8 30 18V46C30 48.2 28.2 50 26 50C24.9 50 23.8 49.5 23 48.7L14.2 40.3C13.4 39.5 13 38.4 13 37.3V26.7C13 25.6 13.4 24.5 14.2 23.7L23 15.3C23.8 14.5 24.9 14 26 14Z" fill="url(#bmL)"/>
+            <path d="M38 14C35.8 14 34 15.8 34 18V46C34 48.2 35.8 50 38 50C39.1 50 40.2 49.5 41 48.7L49.8 40.3C50.6 39.5 51 38.4 51 37.3V26.7C51 25.6 50.6 24.5 49.8 23.7L41 15.3C40.2 14.5 39.1 14 38 14Z" fill="url(#bmR)"/>
+            <rect x="40.7" y="21.5" width="2.6" height="8" rx="1.2" fill="#090D16"/>
+            <rect x="38" y="24.2" width="8" height="2.6" rx="1.2" fill="#090D16"/>
+            <circle cx="42" cy="39" r="3.1" fill="#090D16"/>
+          </svg>
+        </div>
+        <div class="brand-text-wrap">
+          <h1 class="brand-title">YAZBOZ</h1>
+          <div class="brand-meta">
+            <span id="ruleBadge">Yüksek Kazanır</span>
+            <span id="offlineBadge" class="status-pill" hidden>
+              <span class="status-dot"></span>
+              <span>Çevrimdışı</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnInstall" class="glass-btn" type="button" hidden aria-label="Ana ekrana ekle" title="Ana Ekrana Ekle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12"/>
+            <path d="m7 10 5 5 5-5"/>
+            <path d="M5 20h14"/>
+          </svg>
+          <span class="btn-label">Yükle</span>
+        </button>
+
+        <button id="btnArchives" class="glass-btn" type="button" aria-label="Geçmiş maçlar" title="Geçmiş Maçlar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="4" rx="1"/>
+            <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/>
+            <path d="M10 12h4"/>
+          </svg>
+          <span class="btn-label">Arşiv</span>
+          <span id="archiveCount" class="badge-count" hidden>0</span>
+        </button>
+
+        <button id="btnSettings" class="glass-btn is-settings" type="button" aria-label="Oyun kuralları ve ayarlar" title="Kurallar ve Ayarlar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 21v-7"/><path d="M4 10V3"/>
+            <path d="M12 21v-9"/><path d="M12 8V3"/>
+            <path d="M20 21v-5"/><path d="M20 12V3"/>
+            <path d="M2 14h4"/><path d="M10 8h4"/><path d="M18 16h4"/>
+          </svg>
+          <span class="btn-label">Ayarlar</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Update Ready Banner -->
+    <div id="updateBanner" class="slim-banner" hidden role="status">
+      <div class="slim-banner-text">
+        <span>Yeni Yazboz sürümü indirildi.</span>
+      </div>
+      <div class="slim-banner-actions">
+        <button id="btnApplyUpdate" class="mini-pill-btn" type="button">Yenile</button>
+        <button id="btnDismissUpdate" class="mini-pill-btn is-ghost" type="button">Kapat</button>
+      </div>
+    </div>
+
+    <!-- Main Responsive Workspace -->
+    <main class="workspace-grid">
+      <!-- Scoreboard & Action Dock -->
+      <section class="board-column" aria-label="Skor Tahtası">
+        <div id="victoryBanner" class="victory-banner" hidden role="status" aria-live="polite">
+          <span id="victoryText"></span>
+          <button id="btnVictoryNew" class="mini-pill-btn" type="button">Rövanş</button>
+        </div>
+
+        <div id="teamsGrid" class="teams-grid"></div>
+
+        <!-- Luminous Lead Momentum Bar -->
+        <div id="leadMeter" class="lead-meter-card">
+          <div class="lead-meter-head">
+            <span id="leadStatusText" class="lead-meter-status">İlk el puanlarını gir</span>
+            <span id="roundCountLabel" class="lead-meter-round">0. EL</span>
+          </div>
+          <div id="balanceTrack" class="balance-track" aria-hidden="true">
+            <div id="balanceLeft" class="balance-left" style="width: 50%"></div>
+            <div class="balance-right"></div>
+            <div id="balanceSpark" class="balance-spark" style="left: 50%"></div>
+          </div>
+        </div>
+
+        <!-- Kinetic Action Dock -->
+        <div class="action-dock">
+          <div id="inlineFeedback" class="inline-feedback" role="alert" aria-live="assertive"></div>
+
+          <div id="roundNoteRow" class="round-note-row" hidden>
+            <input id="roundNoteInput" class="round-note-input" type="text" maxlength="40" placeholder="El notu (örn: Çift açtı, İhale battı...)" autocomplete="off">
+          </div>
+
+          <div class="primary-cta-row">
+            <button id="btnAddRound" class="cta-add-round" type="button">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+                <path d="M12 5v14M5 12h14"/>
+              </svg>
+              <span>ELİ EKLE</span>
+            </button>
+            <button id="btnToggleNote" class="cta-note-btn" type="button" aria-label="El notu ekle" title="El Notu Ekle">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"/>
+                <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="secondary-actions">
+            <button id="btnUndo" class="sec-btn" type="button" disabled title="Son işlemi geri al (Ctrl+Z)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 7v6h6"/>
+                <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+              </svg>
+              <span>Geri Al</span>
+            </button>
+
+            <button id="btnRedo" class="sec-btn" type="button" disabled title="İleri al (Ctrl+Y)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 7v6h-6"/>
+                <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/>
+              </svg>
+              <span>İleri Al</span>
+            </button>
+
+            <button id="btnShare" class="sec-btn" type="button" title="Skor özetini paylaş veya kopyala">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="18" cy="5" r="3"/>
+                <circle cx="6" cy="12" r="3"/>
+                <circle cx="18" cy="19" r="3"/>
+                <path d="m8.59 13.51 6.83 3.98"/>
+                <path d="m15.41 6.51-6.82 3.98"/>
+              </svg>
+              <span>Paylaş</span>
+            </button>
+
+            <button id="btnNewMatch" class="sec-btn" type="button" title="Yeni maç başlat">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+              <span>Yeni Maç</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- EL GEÇMİŞİ Glass Bento Panel -->
+      <section class="ledger-column" aria-label="El Geçmişi ve İstatistikler">
+        <div class="ledger-panel">
+          <div class="ledger-header">
+            <div class="ledger-title-group">
+              <h2 class="ledger-title">EL GEÇMİŞİ</h2>
+              <span id="ledgerCountBadge" class="badge-count">0</span>
+            </div>
+            <div id="segmentControl" class="segment-control" data-active="list" role="tablist" aria-label="Görünüm seçimi">
+              <div class="segment-glider" aria-hidden="true"></div>
+              <button id="tabList" class="segment-btn is-active" type="button" role="tab" aria-selected="true">Liste</button>
+              <button id="tabChart" class="segment-btn" type="button" role="tab" aria-selected="false">Grafik</button>
+            </div>
+          </div>
+
+          <div id="listView">
+            <div id="ledgerColHead" class="ledger-col-head cols-2" hidden></div>
+            <div id="ledgerList" class="ledger-list"></div>
+          </div>
+
+          <div id="chartView" class="chart-view" hidden>
+            <div id="chartMount"></div>
+            <div id="statsStrip" class="stats-strip"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      Pozitif ve negatif puanlar için kayar <strong>+ / −</strong> anahtarını veya <strong>-20, 50+15, -5,5</strong> ifadelerini kullanabilirsin. Tüm veriler cihazında çevrimdışı saklanır.
+    </footer>
+  </div>
+
+  <!-- Frosted Glass Sheet Modal -->
+  <div id="sheetBackdrop" class="sheet-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-card">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 id="sheetTitle" class="sheet-title">Ayarlar</h2>
+        <button id="sheetCloseBtn" class="sheet-close" type="button" aria-label="Kapat">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div id="sheetBody"></div>
+    </div>
+  </div>
+
+  <input id="importFileInput" type="file" accept="application/json,.json" hidden>
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

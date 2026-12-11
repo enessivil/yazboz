@@ -1,0 +1,43 @@
+{
+  "name": "Yazboz — Takım Puan Takibi",
+  "short_name": "Yazboz",
+  "description": "Masa ve kart oyunları için çevrimdışı çalışan, hızlı ve modern takım puan hesaplayıcı.",
+  "lang": "tr",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#06080f",
+  "theme_color": "#06080f",
+  "categories": ["games", "utilities"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Yeni Maç Başlat",
+      "short_name": "Yeni Maç",
+      "description": "Hemen yeni bir takım oyunu aç",
+      "url": "./?action=new"
+    }
+  ]
+}

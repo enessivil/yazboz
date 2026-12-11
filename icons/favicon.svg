@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E252D"/>
+      <stop offset="100%" stop-color="#0D1216"/>
+    </linearGradient>
+    <linearGradient id="leftTile" x1="12" y1="14" x2="30" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7EE8F2"/>
+      <stop offset="55%" stop-color="#3DA8BE"/>
+      <stop offset="100%" stop-color="#1F4D5E"/>
+    </linearGradient>
+    <linearGradient id="rightTile" x1="34" y1="14" x2="52" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF8744"/>
+      <stop offset="55%" stop-color="#DF5428"/>
+      <stop offset="100%" stop-color="#8A271E"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bg)"/>
+  <!-- Left split chamfer tile -->
+  <path d="M26 14C28.2 14 30 15.8 30 18V46C30 48.2 28.2 50 26 50C24.9 50 23.8 49.5 23 48.7L14.2 40.3C13.4 39.5 13 38.4 13 37.3V26.7C13 25.6 13.4 24.5 14.2 23.7L23 15.3C23.8 14.5 24.9 14 26 14Z" fill="url(#leftTile)"/>
+  <!-- Right split chamfer tile -->
+  <path d="M38 14C35.8 14 34 15.8 34 18V46C34 48.2 35.8 50 38 50C39.1 50 40.2 49.5 41 48.7L49.8 40.3C50.6 39.5 51 38.4 51 37.3V26.7C51 25.6 50.6 24.5 49.8 23.7L41 15.3C40.2 14.5 39.1 14 38 14Z" fill="url(#rightTile)"/>
+  <!-- Recessed plus & minus/dot details -->
+  <rect x="40.7" y="21.5" width="2.6" height="8" rx="1.2" fill="#0F151A"/>
+  <rect x="38" y="24.2" width="8" height="2.6" rx="1.2" fill="#0F151A"/>
+  <circle cx="42" cy="39" r="3.1" fill="#0F151A"/>
+  <rect x="18" y="30.7" width="8" height="2.6" rx="1.2" fill="#0F151A" opacity="0.72"/>
+</svg>
